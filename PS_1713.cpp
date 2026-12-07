@@ -1,0 +1,108 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+
+using namespace std;
+
+int n, m, tmp; //프레임 수, 추천 수, 학생입력
+int student[101]; //추천 수 저장
+bool framed[101]; //게시되었는지 여부 
+int cnt; //현재까지 게시된 사람의 수 
+
+vector<pair<int, int>> frame;  // (학생 번호, 들어온 순서)
+
+int main()
+{
+	cin >> n >> m;
+	int MIN_recommand = 987654321;
+
+	for (int i = 0; i < m; i++)
+	{
+		cin >> tmp;
+		student[tmp]++; //추천 수 증가
+
+		if (framed[tmp]) //현재 게시되어 있는 학생이라면 건너뛰기
+		{
+			if (MIN_recommand > student[tmp]) //최소 추천 수 갱신
+			{
+				MIN_recommand = student[tmp];
+			}
+			continue;
+		}
+
+		if (cnt < n) //빈 칸 남아있다면
+		{
+			frame.push_back({tmp, i}); // (학생 번호, 들어온 순서, 추천 수)
+
+			if (MIN_recommand > student[tmp]) //최소 추천 수 갱신
+			{
+				MIN_recommand = student[tmp];
+			}
+
+			framed[tmp] = true;
+			cnt++;
+		}
+
+		else if (cnt == n) //빈칸 없어
+		{
+			MIN_recommand = 9999999;
+			for (int j = 0; j < n; j++)
+			{
+				int tmp = student[frame[j].first];
+				if (tmp < MIN_recommand)
+					MIN_recommand = tmp;
+			}
+			//cout << "MIN:" << MIN_recommand << endl;
+			//추천 수 가장 적은 사람 제거. 추천 수 적은 사람이 여럿이라면 가장 오래된 사람 제거 
+			int oldest = 987654321;
+			int cand{ 1 }; //삭제 후보
+
+			for (int j = 0; j < n; j++)
+			{
+				if (student[frame[j].first] == MIN_recommand)//추천 수가 제일 적은 사람 중 한 명
+				{
+					if (oldest >= frame[j].second) //가장 들어온지 오래된 사람
+					{
+						oldest = frame[j].second;
+						cand = frame[j].first;
+					}
+				}
+			}
+			framed[cand] = false; //나감
+			student[cand] = 0; //추천 수 초기화
+			framed[tmp] = true; //  들어옴
+			
+			for (int j = 0; j < n; j++)
+			{
+				if (frame[j].first == cand) //나갈 학생 찾음
+				{
+					frame[j].first = tmp; //새로운 학생 
+					frame[j].second = i; //들어온 순서
+					break;
+				}
+			}
+			if (MIN_recommand > student[tmp]) //최소 추천 수 갱신
+			{
+				MIN_recommand = student[tmp];
+			}
+
+		}
+	}//학생 추천 끝 
+
+	
+
+	//cout << student[1] <<", "<< MIN_recommand << endl;
+	vector<int> ans;
+	for (int i = 0; i < cnt; i++)
+	{
+		ans.push_back(frame[i].first);
+	}
+	//cout << endl;
+	sort(ans.begin(), ans.end());
+	for (int i = 0; i < cnt; i++)
+	{
+		cout << ans[i] << " ";
+	}
+
+}
